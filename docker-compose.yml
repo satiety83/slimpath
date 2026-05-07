@@ -1,0 +1,42 @@
+services:
+  app:
+    image: satiety83/slimpath:latest
+    container_name: slimpath-app
+    ports:
+      - "3001:3000"
+    environment:
+      DATABASE_URL: postgresql://slimpath:slimpath123@db:5432/slimpath_db
+      NEXTAUTH_URL: http://localhost:3001
+      NEXTAUTH_SECRET: dmhexXIeUrS3NybzUO1bZ2DHbrt7KoFFG+A9jAabff4=
+      NODE_ENV: production
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - slimpath-network
+
+  db:
+    image: postgres:16-alpine
+    container_name: slimpath-db
+    environment:
+      POSTGRES_USER: slimpath
+      POSTGRES_PASSWORD: slimpath123
+      POSTGRES_DB: slimpath_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U slimpath -d slimpath_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    restart: unless-stopped
+    networks:
+      - slimpath-network
+
+networks:
+  slimpath-network:
+    driver: bridge
+
+volumes:
+  postgres_data:

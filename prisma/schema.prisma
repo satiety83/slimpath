@@ -1,0 +1,94 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String          @id @default(cuid())
+  email         String          @unique
+  name          String
+  password      String
+  role          Role            @default(USER)
+  isPublic      Boolean         @default(true)
+  height        Float?          // cm, für BMI
+  avatar        String?
+  bio           String?
+  streak        Int             @default(0)
+  lastEntry     DateTime?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  entries       WeightEntry[]
+  goals         Goal[]
+  battleResults BattleResult[]
+
+  @@map("users")
+}
+
+model WeightEntry {
+  id        String   @id @default(cuid())
+  userId    String
+  weight    Float    // kg
+  date      DateTime @default(now())
+  note      String?
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
+  @@map("weight_entries")
+}
+
+model Goal {
+  id            String    @id @default(cuid())
+  userId        String
+  title         String    @default("Mein Ziel")
+  description   String?
+  startWeight   Float
+  targetWeight  Float
+  currentWeight Float?
+  weeklyTarget  Float     @default(0.5)  // kg pro Woche
+  startDate     DateTime  @default(now())
+  targetDate    DateTime                 // automatisch berechnet
+  isActive      Boolean   @default(true)
+  deletedAt     DateTime?                // null = not deleted, set = in trash
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("goals")
+}
+
+model BattleResult {
+  id        String     @id @default(cuid())
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      BattleType
+  year      Int
+  period    Int
+  rank      Int
+  progress  Float
+  points    Int
+  createdAt DateTime   @default(now())
+
+  @@unique([userId, type, year, period])
+  @@index([type, year, period])
+  @@map("battle_results")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum BattleType {
+  WEEKLY
+  MONTHLY
+}
+

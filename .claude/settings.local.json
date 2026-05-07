@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(docker version --format \"{{.Server.Version}}\")",
+      "PowerShell(docker pull satiety83/slimpath)",
+      "PowerShell(docker rm slimpath)",
+      "PowerShell(docker network create slimpath-net)",
+      "PowerShell(docker run -d --name slimpath-db --network slimpath-net -e POSTGRES_USER=slimpath -e POSTGRES_PASSWORD=slimpath -e POSTGRES_DB=slimpath postgres:16-alpine)",
+      "PowerShell(docker run -d --name slimpath --network slimpath-net -p 3000:3000 -e DATABASE_URL=\"postgresql://slimpath:slimpath@slimpath-db:5432/slimpath\" satiety83/slimpath)",
+      "PowerShell(docker stop slimpath)",
+      "PowerShell(docker run -d --name slimpath --network slimpath-net -p 3040:3000 -e DATABASE_URL=\"postgresql://slimpath:slimpath@slimpath-db:5432/slimpath\" satiety83/slimpath)",
+      "PowerShell(docker exec slimpath ls -la /app)",
+      "PowerShell(Get-ChildItem \"C:\\\\Users\\\\Frank\\\\Documents\\\\Slimpath\\\\src\" -Recurse | Where-Object { -not $_.PSIsContainer } | Select-Object FullName | ForEach-Object { $_.FullName.Replace\\(\"C:\\\\Users\\\\Frank\\\\Documents\\\\Slimpath\\\\\", \"\"\\) })"
+    ]
+  }
+}
